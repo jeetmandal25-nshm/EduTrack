@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}School Events{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-calendar-star"></i> School Events</h2>
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('parent.dashboard') }}">Dashboard</a></li>
+        <li class="breadcrumb-item active">Events</li>
+    </ol>
+</div>
+
+<div class="row">
+    {% if events %}
+        {% for event in events %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="badge bg-{{ 'danger' if event.notice_type == 'holiday' else 'primary' }} mb-2">
+                        {{ event.notice_type|upper }}
+                    </span>
+                    <h5>{{ event.title }}</h5>
+                    <p class="text-muted">
+                        <i class="fas fa-calendar"></i> {{ event.event_date.strftime('%d %B %Y') }}
+                    </p>
+                    <p class="small">{{ event.content[:100] }}...</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">No upcoming events.</div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

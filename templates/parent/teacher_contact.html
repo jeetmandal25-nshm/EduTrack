@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Teacher Contact - {{ student.full_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-address-book"></i> Teacher Contact</h2>
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('parent.dashboard') }}">Dashboard</a></li>
+        <li class="breadcrumb-item active">{{ student.full_name }}</li>
+    </ol>
+</div>
+
+{% if class_teacher %}
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="fas fa-user-tie"></i> Class Teacher</h5>
+    </div>
+    <div class="card-body">
+        <div class="d-flex align-items-center gap-3">
+            <div style="width:60px;height:60px;background:var(--primary-gradient);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:1.5rem;font-weight:bold;">
+                {{ class_teacher.full_name[0] }}
+            </div>
+            <div>
+                <h5>{{ class_teacher.full_name }}</h5>
+                <p class="mb-1"><i class="fas fa-envelope"></i> {{ class_teacher.email }}</p>
+                <p class="mb-0"><i class="fas fa-phone"></i> {{ class_teacher.phone or 'N/A' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if subjects %}
+<div class="card">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0"><i class="fas fa-book-open"></i> Subject Teachers</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Subject</th><th>Teacher</th><th>Email</th><th>Phone</th></tr></thead>
+                <tbody>
+                    {% for subject in subjects %}
+                    <tr>
+                        <td>{{ subject.name }}</td>
+                        <td>{{ subject.teacher.full_name if subject.teacher else 'Not Assigned' }}</td>
+                        <td>{{ subject.teacher.email if subject.teacher else 'N/A' }}</td>
+                        <td>{{ subject.teacher.phone if subject.teacher else 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

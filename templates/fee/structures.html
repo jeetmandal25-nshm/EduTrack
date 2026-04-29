@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Fee Structures - EduTrack{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-rupee-sign"></i> Fee Management</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item active">Fee Structures</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Add Fee Structure Form -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-plus-circle"></i> Create Fee Structure</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('fee.add_structure') }}">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label>Class *</label>
+                            <select name="class_id" class="form-select" required>
+                                {% for c in classes %}
+                                <option value="{{ c.id }}">{{ c.name }} - {{ c.section }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label>Academic Year</label>
+                            <input type="text" name="academic_year" class="form-control" value="2024-2025" required>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label>Term</label>
+                            <select name="term" class="form-select">
+                                <option value="Term 1">Term 1</option>
+                                <option value="Term 2">Term 2</option>
+                                <option value="Annual">Annual</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label>Due Date</label>
+                            <input type="date" name="due_date" class="form-control" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Late Fee (₹)</label>
+                            <input type="number" name="late_fee" class="form-control" value="0" step="0.01">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-2 mb-3">
+                            <label>Tuition Fee (₹)</label>
+                            <input type="number" name="tuition_fee" class="form-control" value="0" step="0.01">
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label>Admission Fee (₹)</label>
+                            <input type="number" name="admission_fee" class="form-control" value="0" step="0.01">
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label>Exam Fee (₹)</label>
+                            <input type="number" name="exam_fee" class="form-control" value="0" step="0.01">
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label>Library Fee (₹)</label>
+                            <input type="number" name="library_fee" class="form-control" value="0" step="0.01">
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label>Sports Fee (₹)</label>
+                            <input type="number" name="sports_fee" class="form-control" value="0" step="0.01">
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label>Transport Fee (₹)</label>
+                            <input type="number" name="transport_fee" class="form-control" value="0" step="0.01">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Save Fee Structure
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Fee Structures List -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-list"></i> Fee Structures</h5>
+            </div>
+            <div class="card-body">
+                {% if structures %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Class</th>
+                                <th>Academic Year</th>
+                                <th>Term</th>
+                                <th>Total Fee</th>
+                                <th>Due Date</th>
+                                <th>Late Fee</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in structures %}
+                            <tr>
+                                <td>{{ s.class_.name }} - {{ s.class_.section }}</td>
+                                <td>{{ s.academic_year }}</td>
+                                <td>{{ s.term }}</td>
+                                <td>₹{{ "%.2f"|format(s.total_fee) }}</td>
+                                <td>{{ s.due_date.strftime('%Y-%m-%d') }}</td>
+                                <td>₹{{ "%.2f"|format(s.late_fee) }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No fee structures created yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

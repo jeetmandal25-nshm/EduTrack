@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Transport Management - EduTrack{% endblock %}
+
+{% block extra_css %}
+<style>
+    .route-card {
+        border-left: 4px solid #4f46e5;
+        transition: all 0.3s;
+        margin-bottom: 20px;
+    }
+    .route-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    .vehicle-icon {
+        font-size: 3rem;
+        color: #4f46e5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-bus"></i> Transport Management</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item active">Transport</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Add Route Form -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-plus-circle"></i> Add New Transport Route</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.add_transport_route') }}">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label>Route Name *</label>
+                            <input type="text" name="route_name" class="form-control" required placeholder="e.g., Route A - North Zone">
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label>Route Number *</label>
+                            <input type="text" name="route_number" class="form-control" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Vehicle Number</label>
+                            <input type="text" name="vehicle_number" class="form-control" placeholder="e.g., MH01AB1234">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Vehicle Type</label>
+                            <select name="vehicle_type" class="form-select">
+                                <option value="Bus">Bus</option>
+                                <option value="Mini Bus">Mini Bus</option>
+                                <option value="Van">Van</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label>Driver Name</label>
+                            <input type="text" name="driver_name" class="form-control">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Driver Phone</label>
+                            <input type="text" name="driver_phone" class="form-control">
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label>Capacity</label>
+                            <input type="number" name="vehicle_capacity" class="form-control" value="30">
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label>Monthly Fee (₹)</label>
+                            <input type="number" name="monthly_fee" class="form-control" value="0">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <label>Area Coverage</label>
+                            <textarea name="area_coverage" class="form-control" rows="2" 
+                                      placeholder="e.g., Station Road, MG Road, City Center..."></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Add Route
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Routes Grid -->
+<div class="row">
+    {% if routes %}
+        {% for route in routes %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card route-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5 class="card-title">{{ route.route_name }}</h5>
+                            <span class="badge bg-primary">{{ route.route_number }}</span>
+                        </div>
+                        <i class="fas fa-bus vehicle-icon"></i>
+                    </div>
+                    
+                    <p><strong>Vehicle:</strong> {{ route.vehicle_number or 'N/A' }} ({{ route.vehicle_type or 'N/A' }})</p>
+                    <p><strong>Driver:</strong> {{ route.driver_name or 'Not assigned' }}</p>
+                    <p><strong>Phone:</strong> {{ route.driver_phone or 'N/A' }}</p>
+                    <p><strong>Capacity:</strong> {{ route.vehicle_capacity or 'N/A' }} seats</p>
+                    <p><strong>Monthly Fee:</strong> ₹{{ "%.2f"|format(route.monthly_fee) }}</p>
+                    <p><strong>Students:</strong> {{ route.students|length }}</p>
+                    
+                    <span class="badge bg-{{ 'success' if route.is_active else 'danger' }}">
+                        {{ 'Active' if route.is_active else 'Inactive' }}
+                    </span>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button class="btn btn-sm btn-outline-info">
+                        <i class="fas fa-map-marker-alt"></i> Stops
+                    </button>
+                    <button class="btn btn-sm btn-outline-success">
+                        <i class="fas fa-users"></i> Students
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No transport routes added yet.
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

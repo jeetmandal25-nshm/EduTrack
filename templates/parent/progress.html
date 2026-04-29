@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Progress - {{ student.full_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-chart-line"></i> Progress Report</h2>
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('parent.dashboard') }}">Dashboard</a></li>
+        <li class="breadcrumb-item active">{{ student.full_name }}</li>
+    </ol>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon success"><i class="fas fa-calendar-check"></i></div>
+            <div class="stat-value">{{ attendance_pct }}%</div>
+            <div class="stat-label">Attendance</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon primary"><i class="fas fa-chart-bar"></i></div>
+            <div class="stat-value">{{ marks_data|length }}</div>
+            <div class="stat-label">Subjects</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon warning"><i class="fas fa-rupee-sign"></i></div>
+            <div class="stat-value">₹{{ fee_pending }}</div>
+            <div class="stat-label">Fee Pending</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon info"><i class="fas fa-tasks"></i></div>
+            <div class="stat-value">{{ hw_rate }}%</div>
+            <div class="stat-label">Homework</div>
+        </div>
+    </div>
+</div>
+
+{% if marks_data %}
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="fas fa-trophy"></i> Latest Exam</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for mark in marks_data %}
+            <div class="col-md-4 text-center mb-3">
+                <h6>{{ mark.subject }}</h6>
+                <div class="progress mb-2" style="height:10px;">
+                    <div class="progress-bar bg-success" style="width:{{ (mark.marks/mark.max*100)|int }}%"></div>
+                </div>
+                <strong>{{ mark.marks }} / {{ mark.max }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<a href="{{ url_for('parent.dashboard') }}" class="btn btn-outline-primary">
+    <i class="fas fa-arrow-left"></i> Back
+</a>
+{% endblock %}

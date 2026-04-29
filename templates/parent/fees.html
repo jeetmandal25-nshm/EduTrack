@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Fees - {{ student.full_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-rupee-sign"></i> Fee Details</h2>
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('parent.dashboard') }}">Dashboard</a></li>
+        <li class="breadcrumb-item active">{{ student.full_name }}</li>
+    </ol>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon success"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-value">₹{{ total_paid }}</div>
+            <div class="stat-label">Total Paid</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon danger"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="stat-value">₹{{ total_due }}</div>
+            <div class="stat-label">Total Due</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon info"><i class="fas fa-wallet"></i></div>
+            <div class="stat-value">{{ payments|length }}</div>
+            <div class="stat-label">Payments</div>
+        </div>
+    </div>
+</div>
+
+{% if dues %}
+<div class="card mb-4">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0"><i class="fas fa-clock"></i> Pending Dues</h5>
+    </div>
+    <div class="card-body">
+        <table class="table">
+            <thead><tr><th>Amount</th><th>Due Date</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for due in dues %}
+                <tr>
+                    <td>₹{{ due.balance_due }}</td>
+                    <td>{{ due.due_date.strftime('%d-%m-%Y') if due.due_date else 'N/A' }}</td>
+                    <td><span class="badge bg-danger">{{ due.status }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<a href="{{ url_for('parent.dashboard') }}" class="btn btn-outline-primary">
+    <i class="fas fa-arrow-left"></i> Back
+</a>
+{% endblock %}

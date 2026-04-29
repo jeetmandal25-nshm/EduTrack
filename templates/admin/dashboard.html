@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - EduTrack{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h2>
+        <p class="text-muted">Welcome back, {{ current_user.full_name }}!</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card dashboard-card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6>Total Students</h6>
+                        <h3>{{ total_students }}</h3>
+                    </div>
+                    <i class="fas fa-user-graduate fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card dashboard-card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6>Total Teachers</h6>
+                        <h3>{{ total_teachers }}</h3>
+                    </div>
+                    <i class="fas fa-chalkboard-teacher fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card dashboard-card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6>Total Parents</h6>
+                        <h3>{{ total_parents }}</h3>
+                    </div>
+                    <i class="fas fa-users fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card dashboard-card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6>Total Classes</h6>
+                        <h3>{{ total_classes }}</h3>
+                    </div>
+                    <i class="fas fa-door-open fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-calendar-check"></i> Today's Attendance</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h3 class="text-success">{{ present_count }}</h3>
+                        <p>Present</p>
+                    </div>
+                    <div class="col-6">
+                        <h3 class="text-danger">{{ absent_count }}</h3>
+                        <p>Absent</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6 mb-2">
+                        <a href="{{ url_for('admin.students') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-user-graduate"></i> Students
+                        </a>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <a href="{{ url_for('admin.teachers') }}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-chalkboard-teacher"></i> Teachers
+                        </a>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <a href="{{ url_for('admin.classes') }}" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-door-open"></i> Classes
+                        </a>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <a href="{{ url_for('admin.transport') }}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-bus"></i> Transport
+                        </a>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <a href="{{ url_for('admin.notices') }}" class="btn btn-outline-danger w-100">
+                            <i class="fas fa-bullhorn"></i> Notices
+                        </a>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <button class="btn btn-outline-secondary w-100" data-bs-toggle="modal" data-bs-target="#smsModal">
+                            <i class="fas fa-sms"></i> Send SMS
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-user-graduate"></i> Recent Students</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_students %}
+                    {% for student in recent_students %}
+                    <div class="list-group-item">
+                        <h6>{{ student.full_name }}</h6>
+                        <small>{{ student.admission_number }}</small>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No students added yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="fas fa-bullhorn"></i> Recent Notices</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_notices %}
+                    {% for notice in recent_notices %}
+                    <div class="list-group-item">
+                        <h6>{{ notice.title }}</h6>
+                        <small>{{ notice.created_at.strftime('%Y-%m-%d') }}</small>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No notices yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SMS Modal -->
+<div class="modal fade" id="smsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-sms"></i> Send Bulk SMS</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('admin.send_bulk_sms') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Recipients</label>
+                        <select name="recipients" class="form-select">
+                            <option value="all">All Parents</option>
+                            <option value="class">By Class</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Message</label>
+                        <textarea name="message" class="form-control" rows="4" required 
+                                  placeholder="Type your message here..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Send SMS
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

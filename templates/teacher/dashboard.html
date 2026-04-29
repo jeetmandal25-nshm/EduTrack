@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard - EduTrack{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-chalkboard-teacher"></i> Teacher Dashboard</h2>
+        <p class="text-muted">Welcome back, {{ current_user.full_name }}!</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card dashboard-card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">My Classes</h6>
+                        <h3>{{ teacher_classes|length }}</h3>
+                    </div>
+                    <i class="fas fa-users fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card dashboard-card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Total Students</h6>
+                        <h3>{{ class_stats|sum(attribute='student_count') }}</h3>
+                    </div>
+                    <i class="fas fa-user-graduate fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card dashboard-card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Today's Periods</h6>
+                        <h3>{{ today_schedule|length }}</h3>
+                    </div>
+                    <i class="fas fa-clock fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card dashboard-card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Assignments</h6>
+                        <h3>{{ recent_assignments|length }}</h3>
+                    </div>
+                    <i class="fas fa-tasks fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('teacher.attendance') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-calendar-check"></i> Mark Attendance
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('teacher.marks') }}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-chart-bar"></i> Enter Marks
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('teacher.assignments') }}" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-upload"></i> Upload Assignment
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('teacher.timetable') }}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-calendar-alt"></i> View Timetable
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Schedule & Classes -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-calendar-day"></i> Today's Schedule</h5>
+            </div>
+            <div class="card-body">
+                {% if today_schedule %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Period</th>
+                                    <th>Time</th>
+                                    <th>Class</th>
+                                    <th>Subject</th>
+                                    <th>Room</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in today_schedule %}
+                                <tr>
+                                    <td>{{ entry.period }}</td>
+                                    <td>{{ entry.start_time.strftime('%H:%M') }} - {{ entry.end_time.strftime('%H:%M') }}</td>
+                                    <td>{{ entry.class_.name }} - {{ entry.class_.section }}</td>
+                                    <td>{{ entry.subject.name if entry.subject else 'N/A' }}</td>
+                                    <td>{{ entry.room_number }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center my-4">No classes scheduled for today.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-users"></i> My Classes</h5>
+            </div>
+            <div class="card-body">
+                {% if teacher_classes %}
+                    <div class="list-group">
+                        {% for class_obj in teacher_classes %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ class_obj.name }} - Section {{ class_obj.section }}</h6>
+                                    <small class="text-muted">
+                                        Room: {{ class_obj.room_number }} | 
+                                        Capacity: {{ class_obj.capacity }} | 
+                                        Students: {{ class_obj.students|length }}
+                                    </small>
+                                </div>
+                                <a href="{{ url_for('teacher.attendance', class_id=class_obj.id) }}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-calendar-check"></i> Attendance
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center my-4">No classes assigned yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Assignments -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="fas fa-tasks"></i> Recent Assignments</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_assignments %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Class</th>
+                                    <th>Subject</th>
+                                    <th>Assigned Date</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for assignment in recent_assignments %}
+                                <tr>
+                                    <td>{{ assignment.title }}</td>
+                                    <td>{{ assignment.class_.name }} - {{ assignment.class_.section }}</td>
+                                    <td>{{ assignment.subject.name }}</td>
+                                    <td>{{ assignment.assigned_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ assignment.due_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        {% if assignment.is_overdue %}
+                                            <span class="badge bg-danger">Overdue</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center my-4">No assignments created yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

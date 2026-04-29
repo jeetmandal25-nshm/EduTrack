@@ -1,0 +1,17 @@
+@"
+{% extends "base.html" %}
+{% block title %}Marks - {{ student.full_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><h2><i class="fas fa-chart-bar"></i> Marks - {{ student.full_name }}</h2>
+<ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('parent.dashboard') }}">Dashboard</a></li><li class="breadcrumb-item active">Marks</li></ol></div>
+{% if marks_data %}
+{% for exam_id, data in marks_data.items() %}
+<div class="card mb-4"><div class="card-header bg-primary text-white"><h5 class="mb-0">{{ data.exam.name }}</h5></div>
+<div class="card-body"><table class="table"><thead><tr><th>Subject</th><th>Theory</th><th>Practical</th><th>Total</th><th>Grade</th></tr></thead><tbody>{% for m in data.marks %}<tr><td>{{ m.subject.name }}</td><td>{{ m.theory_marks }}</td><td>{{ m.practical_marks }}</td><td><strong>{{ m.total_marks }}</strong></td><td><span class="badge bg-{{'success' if m.grade in ['A+','A','B+'] else 'warning'}}">{{ m.grade }}</span></td></tr>{% endfor %}</tbody></table>
+<div class="alert alert-info mt-2"><strong>Total:</strong> {{ data.total }}/{{ data.max }} | <strong>Percentage:</strong> {{ data.percentage }}% | <strong>Grade:</strong> {{ data.grade }}</div></div></div>
+{% endfor %}
+{% else %}<div class="alert alert-info">No marks available yet.</div>{% endif %}
+<a href="{{ url_for('parent.dashboard') }}" class="btn btn-outline-primary"><i class="fas fa-arrow-left"></i> Back</a>
+{% endblock %}
+"@ | Out-File -FilePath "templates\parent\marks.html" -Encoding UTF8
+Write-Host "marks.html done" -ForegroundColor Green

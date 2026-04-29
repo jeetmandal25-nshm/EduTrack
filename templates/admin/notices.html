@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Notices - EduTrack{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-bullhorn"></i> Manage Notices</h2>
+    </div>
+</div>
+
+<!-- Add Notice Form -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-plus-circle"></i> Post New Notice</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.add_notice') }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Title</label>
+                            <input type="text" name="title" class="form-control" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Notice Type</label>
+                            <select name="notice_type" class="form-select">
+                                <option value="general">General</option>
+                                <option value="event">Event</option>
+                                <option value="holiday">Holiday</option>
+                                <option value="exam">Exam</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Target Audience</label>
+                            <select name="target_role" class="form-select">
+                                <option value="all">All</option>
+                                <option value="teacher">Teachers</option>
+                                <option value="parent">Parents</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Content</label>
+                            <textarea name="content" class="form-control" rows="4" required></textarea>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Event Date (if any)</label>
+                            <input type="date" name="event_date" class="form-control">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Expiry Date</label>
+                            <input type="date" name="expiry_date" class="form-control">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Target Class (Optional)</label>
+                            <select name="target_class_id" class="form-select">
+                                <option value="">All Classes</option>
+                                {% for class_obj in classes %}
+                                <option value="{{ class_obj.id }}">{{ class_obj.name }} - {{ class_obj.section }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="form-check mt-4">
+                                <input type="checkbox" name="is_important" class="form-check-input" id="important">
+                                <label class="form-check-label" for="important">Mark as Important</label>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-bullhorn"></i> Post Notice
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notices List -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-list"></i> All Notices</h5>
+            </div>
+            <div class="card-body">
+                {% if notices %}
+                <div class="list-group">
+                    {% for notice in notices %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">
+                                    {% if notice.is_important %}
+                                    <span class="badge bg-danger me-2">Important</span>
+                                    {% endif %}
+                                    {{ notice.title }}
+                                    <span class="badge bg-info ms-2">{{ notice.notice_type|title }}</span>
+                                </h6>
+                                <p class="mb-1">{{ notice.content[:200] }}...</p>
+                                <small class="text-muted">
+                                    Posted by: {{ notice.author.full_name }} | 
+                                    {{ notice.created_at.strftime('%B %d, %Y %H:%M') }}
+                                </small>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No notices posted yet.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

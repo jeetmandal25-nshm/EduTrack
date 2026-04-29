@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}{{ teacher.full_name }}'s Timetable - EduTrack{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-calendar-alt"></i> {{ teacher.full_name }}'s Timetable</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.teachers') }}">Teachers</a></li>
+                <li class="breadcrumb-item active">{{ teacher.full_name }}'s Timetable</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <div class="teacher-avatar mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                        {{ teacher.full_name[0] | upper }}
+                    </div>
+                    <h5>{{ teacher.full_name }}</h5>
+                    <p class="text-muted">{{ teacher.email }}</p>
+                </div>
+                <hr>
+                <p><strong>Total Classes:</strong> {{ teacher.teacher_classes|length }}</p>
+                <p><strong>Total Subjects:</strong> {{ teacher.teacher_subjects|length }}</p>
+                <p><strong>Weekly Periods:</strong> {{ timetable|length }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-table"></i> Weekly Schedule</h5>
+            </div>
+            <div class="card-body">
+                {% if timetable %}
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Day/Period</th>
+                                {% for period in range(1, 9) %}
+                                <th>Period {{ period }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] %}
+                            {% for day_index in range(6) %}
+                            <tr>
+                                <td><strong>{{ days[day_index] }}</strong></td>
+                                {% for period in range(1, 9) %}
+                                <td>
+                                    {% for entry in timetable %}
+                                        {% if entry.day_of_week == day_index and entry.period == period %}
+                                            <strong>{{ entry.subject.name if entry.subject else 'N/A' }}</strong><br>
+                                            <small>Class: {{ entry.class_.name }} - {{ entry.class_.section }}</small><br>
+                                            <small>{{ entry.start_time.strftime('%H:%M') }} - {{ entry.end_time.strftime('%H:%M') }}</small><br>
+                                            <small>Room: {{ entry.room_number }}</small>
+                                        {% endif %}
+                                    {% endfor %}
+                                </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No timetable entries found for this teacher.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <a href="{{ url_for('admin.teachers') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Teachers
+        </a>
+    </div>
+</div>
+{% endblock %}

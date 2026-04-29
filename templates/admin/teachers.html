@@ -1,0 +1,383 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Teachers - EduTrack{% endblock %}
+
+{% block extra_css %}
+<style>
+    .teacher-card {
+        transition: all 0.3s ease;
+        border-radius: 15px;
+        overflow: hidden;
+    }
+    
+    .teacher-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    
+    .teacher-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        margin: 0 auto;
+    }
+    
+    .teacher-stats {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #e0e0e0;
+    }
+    
+    .stat-item {
+        text-align: center;
+    }
+    
+    .stat-value {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #667eea;
+    }
+    
+    .stat-label {
+        font-size: 0.8rem;
+        color: #666;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-chalkboard-teacher"></i> Manage Teachers</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item active">Teachers</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Add Teacher Button -->
+<div class="row mb-4">
+    <div class="col-12">
+        <button class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#addTeacherModal">
+            <i class="fas fa-plus-circle"></i> Add New Teacher
+        </button>
+    </div>
+</div>
+
+<!-- Teachers Grid -->
+<div class="row">
+    {% if teachers %}
+        {% for teacher in teachers %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card teacher-card">
+                <div class="card-body text-center">
+                    <div class="teacher-avatar mb-3">
+                        {{ teacher.full_name[0] | upper }}
+                    </div>
+                    
+                    <h5 class="card-title">{{ teacher.full_name }}</h5>
+                    <p class="text-muted mb-2">
+                        <i class="fas fa-envelope"></i> {{ teacher.email }}<br>
+                        <i class="fas fa-phone"></i> {{ teacher.phone or 'N/A' }}
+                    </p>
+                    
+                    <span class="badge bg-{{ 'success' if teacher.is_active else 'danger' }} mb-3">
+                        {{ 'Active' if teacher.is_active else 'Inactive' }}
+                    </span>
+                    
+                    <div class="teacher-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">{{ teacher.teacher_classes|length }}</div>
+                            <div class="stat-label">Classes</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">{{ teacher.teacher_subjects|length }}</div>
+                            <div class="stat-label">Subjects</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">
+                                {% set total_students = 0 %}
+                                {% for class_obj in teacher.teacher_classes %}
+                                    {% set total_students = total_students + class_obj.students|length %}
+                                {% endfor %}
+                                {{ total_students }}
+                            </div>
+                            <div class="stat-label">Students</div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="btn-group w-100" role="group">
+                        <button class="btn btn-outline-primary btn-sm" 
+                                onclick="editTeacher({{ teacher.id }}, '{{ teacher.full_name }}', '{{ teacher.email }}', '{{ teacher.phone }}', {{ teacher.is_active|lower }})"
+                                data-bs-toggle="modal" data-bs-target="#editTeacherModal">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        
+                        <button class="btn btn-outline-success btn-sm" 
+                                onclick="assignClass({{ teacher.id }}, '{{ teacher.full_name }}')"
+                                data-bs-toggle="modal" data-bs-target="#assignClassModal">
+                            <i class="fas fa-door-open"></i> Assign Class
+                        </button>
+                        
+                        <button class="btn btn-outline-info btn-sm"
+                                onclick="assignSubject({{ teacher.id }}, '{{ teacher.full_name }}')"
+                                data-bs-toggle="modal" data-bs-target="#assignSubjectModal">
+                            <i class="fas fa-book"></i> Assign Subject
+                        </button>
+                        
+                        <button class="btn btn-outline-warning btn-sm"
+                                onclick="viewTimetable({{ teacher.id }})">
+                            <i class="fas fa-calendar-alt"></i> Timetable
+                        </button>
+                        
+                        {% if teacher.is_active %}
+                        <button class="btn btn-outline-danger btn-sm" 
+                                onclick="deleteTeacher({{ teacher.id }}, '{{ teacher.full_name }}')"
+                                data-bs-toggle="modal" data-bs-target="#deleteTeacherModal">
+                            <i class="fas fa-ban"></i> Deactivate
+                        </button>
+                        {% else %}
+                        <form method="POST" action="{{ url_for('admin.edit_teacher', id=teacher.id) }}" style="display: inline;">
+                            <input type="hidden" name="full_name" value="{{ teacher.full_name }}">
+                            <input type="hidden" name="email" value="{{ teacher.email }}">
+                            <input type="hidden" name="phone" value="{{ teacher.phone }}">
+                            <input type="hidden" name="is_active" value="true">
+                            <button type="submit" class="btn btn-outline-success btn-sm">
+                                <i class="fas fa-check-circle"></i> Activate
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No teachers found. Add your first teacher using the button above.
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add Teacher Modal -->
+<div class="modal fade" id="addTeacherModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="fas fa-user-plus"></i> Add New Teacher</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('admin.add_teacher') }}">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Username *</label>
+                            <input type="text" name="username" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" name="full_name" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email *</label>
+                            <input type="email" name="email" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="text" name="phone" class="form-control">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Password *</label>
+                            <input type="password" name="password" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Add Teacher
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Teacher Modal -->
+<div class="modal fade" id="editTeacherModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-edit"></i> Edit Teacher</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editTeacherForm" method="POST">
+                <div class="modal-body">
+                    <input type="hidden" name="is_active" value="true">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="full_name" id="edit_full_name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" id="edit_email" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="text" name="phone" id="edit_phone" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">New Password (leave blank to keep current)</label>
+                        <input type="password" name="password" class="form-control">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Assign Class Modal -->
+<div class="modal fade" id="assignClassModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="fas fa-door-open"></i> Assign Class to <span id="assign_teacher_name"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="assignClassForm" method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Select Class</label>
+                        <select name="class_id" class="form-select" required>
+                            <option value="">-- Select Class --</option>
+                            {% for class_obj in classes %}
+                            <option value="{{ class_obj.id }}">
+                                {{ class_obj.name }} - Section {{ class_obj.section }} 
+                                (Current Teacher: {{ class_obj.class_teacher.full_name if class_obj.class_teacher else 'None' }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check"></i> Assign Class
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Assign Subject Modal -->
+<div class="modal fade" id="assignSubjectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title"><i class="fas fa-book"></i> Assign Subject to <span id="assign_subject_teacher_name"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="assignSubjectForm" method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Select Subject</label>
+                        <select name="subject_id" class="form-select" required>
+                            <option value="">-- Select Subject --</option>
+                            {% for subject in subjects %}
+                            <option value="{{ subject.id }}">
+                                {{ subject.name }} ({{ subject.code }}) - {{ subject.class_.name if subject.class_ else 'No Class' }}
+                                (Current Teacher: {{ subject.teacher.full_name if subject.teacher else 'None' }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-info">
+                        <i class="fas fa-check"></i> Assign Subject
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Teacher Modal -->
+<div class="modal fade" id="deleteTeacherModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="fas fa-exclamation-triangle"></i> Confirm Deactivation</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to deactivate <strong id="delete_teacher_name"></strong>?</p>
+                <p class="text-muted">The teacher will no longer be able to login to the system.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteTeacherForm" method="POST">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-ban"></i> Deactivate Teacher
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function editTeacher(id, name, email, phone, isActive) {
+    document.getElementById('editTeacherForm').action = "/admin/teacher/" + id + "/edit";
+    document.getElementById('edit_full_name').value = name;
+    document.getElementById('edit_email').value = email;
+    document.getElementById('edit_phone').value = phone;
+}
+
+function assignClass(id, name) {
+    document.getElementById('assignClassForm').action = "/admin/teacher/" + id + "/assign-class";
+    document.getElementById('assign_teacher_name').textContent = name;
+}
+
+function assignSubject(id, name) {
+    document.getElementById('assignSubjectForm').action = "/admin/teacher/" + id + "/assign-subject";
+    document.getElementById('assign_subject_teacher_name').textContent = name;
+}
+
+function deleteTeacher(id, name) {
+    document.getElementById('deleteTeacherForm').action = "/admin/teacher/" + id + "/delete";
+    document.getElementById('delete_teacher_name').textContent = name;
+}
+
+function viewTimetable(id) {
+    window.location.href = "/admin/teacher/" + id + "/timetable";
+}
+</script>
+{% endblock %}

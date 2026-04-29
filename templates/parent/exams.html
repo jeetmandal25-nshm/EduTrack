@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Exams - {{ student.full_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-file-alt"></i> Exams</h2>
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('parent.dashboard') }}">Dashboard</a></li>
+        <li class="breadcrumb-item active">{{ student.full_name }}</li>
+    </ol>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-calendar-alt"></i> Upcoming Exams</h5>
+            </div>
+            <div class="card-body">
+                {% if upcoming_exams %}
+                    {% for exam in upcoming_exams %}
+                    <div class="list-group-item mb-2">
+                        <h6>{{ exam.subject.name }}</h6>
+                        <p class="mb-1">{{ exam.exam_date.strftime('%d %B %Y') }}</p>
+                        <small>{{ exam.start_time.strftime('%H:%M') }} - {{ exam.end_time.strftime('%H:%M') }}</small>
+                        <br><small>Room: {{ exam.room_number or 'TBA' }}</small>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-center text-muted py-4">No upcoming exams 🎉</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-history"></i> Past Exams</h5>
+            </div>
+            <div class="card-body">
+                {% if past_exams %}
+                    {% for exam in past_exams %}
+                    <div class="list-group-item mb-2">
+                        <h6>{{ exam.subject.name }}</h6>
+                        <p class="mb-1">{{ exam.exam_date.strftime('%d %B %Y') }}</p>
+                        <span class="badge bg-success">Completed</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-center text-muted py-4">No past exams</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

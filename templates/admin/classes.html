@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Classes - EduTrack{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-door-open"></i> Manage Classes</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item active">Classes</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Add Class Form -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-plus-circle"></i> Add New Class</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.add_class') }}">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Class Name</label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g., Class 5" required>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">Section</label>
+                            <input type="text" name="section" class="form-control" placeholder="e.g., A" required>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">Academic Year</label>
+                            <input type="text" name="academic_year" class="form-control" value="2024-2025" required>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">Class Teacher</label>
+                            <select name="teacher_id" class="form-select">
+                                <option value="">Select Teacher</option>
+                                {% for teacher in teachers %}
+                                <option value="{{ teacher.id }}">{{ teacher.full_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">Room Number</label>
+                            <input type="text" name="room_number" class="form-control" placeholder="e.g., 101">
+                        </div>
+                        <div class="col-md-1 mb-3">
+                            <label class="form-label">Capacity</label>
+                            <input type="number" name="capacity" class="form-control" value="30">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Add Class
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Classes List -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-list"></i> All Classes</h5>
+            </div>
+            <div class="card-body">
+                {% if classes %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Class Name</th>
+                                <th>Section</th>
+                                <th>Academic Year</th>
+                                <th>Class Teacher</th>
+                                <th>Room</th>
+                                <th>Capacity</th>
+                                <th>Students</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for class_obj in classes %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td><strong>{{ class_obj.name }}</strong></td>
+                                <td>{{ class_obj.section }}</td>
+                                <td>{{ class_obj.academic_year }}</td>
+                                <td>{{ class_obj.class_teacher.full_name if class_obj.class_teacher else 'Not Assigned' }}</td>
+                                <td>{{ class_obj.room_number or 'N/A' }}</td>
+                                <td>{{ class_obj.capacity or 'N/A' }}</td>
+                                <td>
+                                    <span class="badge bg-info">{{ class_obj.students|length }}</span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="viewStudents({{ class_obj.id }})">
+                                        <i class="fas fa-users"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No classes found. Add your first class using the form above.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function viewStudents(classId) {
+    alert('Student list feature coming soon! Class ID: ' + classId);
+}
+</script>
+{% endblock %}

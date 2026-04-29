@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Parent Dashboard - EduTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-users"></i> Parent Dashboard</h2>
+    <p class="text-muted">Welcome, {{ current_user.full_name }}!</p>
+</div>
+
+<div class="row mb-4">
+    {% for child in children %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-child"></i> {{ child.full_name }}</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Class:</strong> {{ child.class_.name if child.class_ else 'N/A' }} - {{ child.section }}</p>
+                <p><strong>Roll No:</strong> {{ child.roll_number or 'N/A' }}</p>
+                <p>
+                    <strong>Attendance:</strong>
+                    <span class="badge bg-{{ 'success' if attendance_summary.get(child.id, 0) >= 75 else 'warning' }}">
+                        {{ attendance_summary.get(child.id, 0) }}%
+                    </span>
+                </p>
+                
+                <div class="row g-1 mt-3">
+                    <div class="col-6">
+                        <a href="{{ url_for('parent.attendance', student_id=child.id) }}" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="fas fa-calendar-check"></i> Attendance
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('parent.marks', student_id=child.id) }}" class="btn btn-outline-success btn-sm w-100">
+                            <i class="fas fa-chart-bar"></i> Marks
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('parent.progress', student_id=child.id) }}" class="btn btn-outline-info btn-sm w-100">
+                            <i class="fas fa-chart-line"></i> Progress
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('parent.fees', student_id=child.id) }}" class="btn btn-outline-warning btn-sm w-100">
+                            <i class="fas fa-rupee-sign"></i> Fees
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('parent.homework', student_id=child.id) }}" class="btn btn-outline-danger btn-sm w-100">
+                            <i class="fas fa-book"></i> Homework
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('parent.timetable', student_id=child.id) }}" class="btn btn-outline-secondary btn-sm w-100">
+                            <i class="fas fa-clock"></i> Timetable
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    
+    {% if not children %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No children linked to your account. Contact school administration.
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% if notices %}
+<div class="card">
+    <div class="card-header bg-warning"><h5 class="mb-0"><i class="fas fa-bullhorn"></i> Recent Notices</h5></div>
+    <div class="card-body">
+        {% for notice in notices %}
+        <div class="list-group-item mb-2">
+            <h6>{{ notice.title }}</h6>
+            <small class="text-muted">{{ notice.created_at.strftime('%d %B %Y') }}</small>
+            <p class="mb-0 small">{{ notice.content[:100] }}...</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
